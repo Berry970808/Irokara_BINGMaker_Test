@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>
+      色カラ | 楽曲ビンゴメーカー
+    </title>
+    <!-- 見た目の設定はstyle.cssで管理します。 -->
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <!-- サイトのヘッダー -->
+    <header>
+      <h1>
+        色カラ
+        <small>
+          / BINGO STUDIO
+        </small>
+      </h1>
+      <span class="badge">
+        楽曲ビンゴメーカー
+      </span>
+    </header>
+    <!-- メイン領域：紹介文・完成プレビュー・編集パネル -->
+    <main>
+
+      <!-- 楽曲ビンゴのルール：編集画面の上に表示 -->
+      <section class="panel bingo-rules">
+        <details>
+          <summary>楽曲ビンゴのルール（作成前にご確認ください）</summary>
+          <h3>① 楽曲ビンゴの遊び方</h3>
+          <p>5×5のビンゴマスに曲名の記入をお願いします。イベント開催中の「カラオケタイム・ダンスタイム・DJタイム」全てのタイミングで流れた楽曲と記入した楽曲が合っていれば○、開けたマスが縦・横・斜めのいずれか1列が揃えば「ビンゴ」の宣言をしてください。ささやかながら景品をご用意しております。（楽曲ビンゴは自由参加の催しとなっております）</p>
+          <h3>② 同じ曲名について</h3>
+          <p>同じ曲名を2つ以上記入するのはご遠慮ください。曲名が同じでも中身もアーティストも違う場合は（カバー楽曲を除く）歌手名も記入して違いが分かるようにお願いします。<br>例:Reason/玉置成実＆Reason/ゆず</p>
+          <h3>③ Remix・マッシュアップ・メドレー</h3>
+          <p>また複数の楽曲を1曲に凝縮したRemixあるいはマッシュアップについて、その「マッシュアップ曲名」がビンゴと被れば採用となります。個々の曲名では採用されません。<br>なお、メドレーはノーカウントとさせていただきます。<br>例:爆裂愛しすぎて滅!が流れた場合、「爆裂愛しすぎて滅!」をビンゴに記入していれば○、好きすぎて滅!は×、爆裂愛してるも×です。<br>逆に爆裂愛してるが流れても、「爆裂愛しすぎて滅!」をビンゴに記入してても採用されません。</p>
+          <h3>④ 自分で歌う楽曲</h3>
+          <p>自分で作った楽曲ビンゴを、カラオケタイムの時に自分で歌って開ける、という行為はせめて「1曲まで」でお願いします。</p>
+          <h3>⑤ 楽曲のヒント</h3>
+          <p>「ダンスタイム・DJタイム」につきましては、スタッフ側が何を流すかの「ヒント」をご用意する予定ですので、そちらを参考に作成してみてください。</p>
+          <h3>⑥ 提出方法・締切</h3>
+          <p>Xにて「#色カラ」付きで参加表明画像を投稿することで提出完了となります。締切は「イベント当日開催日時」（第9回色カラの場合は2027/2/14/11:59まで）となります。<br>締切まで基本再提出は可能ですが、スタッフが参加表明画像をプリントアウトするのでその手間をご理解の上で再提出いただきますようよろしくお願いします。</p>
+          <h3>⑦ お願い</h3>
+          <p>以上のルールはあくまで「楽曲ビンゴを楽しんで頂くため、ルールの穴を突いてつまらなくならないようにする」ためのルールになります。固く禁ずるほどではありませんがご協力のほどよろしくお願いします。</p>
+        </details>
+        <p class="bingo-deadline">第9回色カラ 提出締切：2027年2月14日 11:59まで<br>Xに「#色カラ」を付けて投稿</p>
+      </section>
+
+      <div class="layout">
+        <div class="panel preview">
+          <div class="bar">
+            <h3>
+              完成プレビュー
+            </h3>
+            <span class="live">
+              ● 入力をリアルタイム反映
+            </span>
+          </div>
+          <!-- 完成画像を描画するcanvas。app.jsで背景・追加画像・文字を重ねます。 -->
+          <canvas id="canvas" width="1280" height="720" aria-label="楽曲ビンゴ完成画像">
+          </canvas>
+          <p class="help">
+            追加した画像はプレビュー上でドラッグできます。曲のマスを押すと編集できます。
+          </p>
+          <div class="actions">
+            <!-- 完成画像をPNGファイルとして保存します。 -->
+            <button class="primary" id="download">
+              ↓ PNG画像を保存
+            </button>
+            <!-- 編集状態をJSONファイルに保存します。 -->
+            <button id="saveProject">
+              編集データを保存
+            </button>
+            <label class="upload upload-inline">
+              データを読込
+              <!-- 保存したJSONを読み込んで編集を再開します。 -->
+              <input type="file" id="loadProject" accept="application/json,.json" hidden>
+            </label>
+          </div>
+          <!-- 保存完了やエラーなどのメッセージを表示します。 -->
+          <p id="duplicateSaveNotice" class="duplicate-notice" role="status" hidden></p>
+          <p id="status" role="status">
+          </p>
+          <details>
+            <summary>
+              保存・使い方について
+            </summary>
+            <p class="help">
+              画像はこのブラウザー内で処理します。編集を再開する場合は「編集データを保存」で保存したJSONを読み込んでください。PNGは台紙と同じ1280×720pxで出力します。スマートフォンでは保存後に画像を写真アプリへ保存できます。
+            </p>
+          </details>
+        </div>
+        <div class="panel">
+          <section>
+            <h3>
+              01 / 画像を飾る
+            </h3>
+            <label class="upload upload-add">
+              ＋ 画像を追加（複数可）
+              <!-- 画像選択欄。multipleで複数選択、acceptで画像形式を指定しています。 -->
+              <input id="files" type="file" accept="image/*" multiple hidden>
+            </label>
+            <p class="help">
+              左上の枠内に配置されます。背景透過PNGにも対応。
+            </p>
+            <!-- 追加画像を選択するボタンをJavaScriptで生成する場所です。 -->
+            <div id="layers">
+            </div>
+            <!-- 画像選択時に表示するサイズ・位置調整パネルです。 -->
+            <div id="imageControls" hidden>
+              <label>
+                大きさ
+                <input id="scale" type="range" min="10" max="220" value="70">
+              </label>
+              <div class="row">
+                <div>
+                  <label>
+                    横位置
+                    <input id="posX" type="range" min="-50" max="100">
+                  </label>
+                </div>
+                <div>
+                  <label>
+                    縦位置
+                    <input id="posY" type="range" min="-50" max="100">
+                  </label>
+                </div>
+              </div>
+              <div class="actions">
+                <button id="front">
+                  最前面へ
+                </button>
+                <button id="remove">
+                  選択画像を削除
+                </button>
+              </div>
+            </div>
+          </section>
+          <section>
+            <h3>
+              02 / 名前を入れる
+            </h3>
+            <label for="name">
+              表示名
+            </label>
+            <!-- 表示名の入力欄。idはJavaScriptとの接続に使います。 -->
+            <input id="name" placeholder="あなたの名前" maxlength="60">
+            <div class="row">
+              <div>
+                <label>
+                  文字色
+                  <!-- 名前の文字色を選択します。 -->
+                  <input id="nameColor" type="color" value="#d91d37">
+                </label>
+              </div>
+              <div>
+                <label>
+                  フォント
+                  <!-- 名前のフォント。選択肢はJavaScriptで生成します。 -->
+                  <select id="nameFont">
+                  </select>
+                </label>
+              </div>
+            </div>
+            <label>
+              文字サイズ
+              <!-- 名前の文字サイズを変更するスライダーです。 -->
+              <input id="nameSize" type="range" min="12" max="65" value="36">
+            </label>
+          </section>
+          <section>
+            <h3>
+              03 / 25曲を選ぶ
+            </h3>
+            <p class="help">
+              左上から右へ1〜5、次の行が6〜10です。絵文字・改行も入力できます。
+            </p>
+            <!-- 1〜25のマス選択ボタンをJavaScriptで生成します。 -->
+            <div class="songgrid" id="songs">
+            </div>
+            <p id="duplicateError" role="status" aria-live="polite" hidden></p>
+            <p class="help">同名異曲は「曲名/歌手名」で入力してください。カバー曲は除きます。</p>
+            <label id="songLabel" for="songText">
+              1マス目の曲名
+            </label>
+            <!-- 選択したマスの曲名を編集します。改行・絵文字に対応します。 -->
+            <textarea id="songText" aria-describedby="duplicateError" placeholder="例：🌙&#10;ハッピーシンセサイザ" maxlength="200">
+            </textarea>
+            <div class="row">
+              <div>
+                <label>
+                  文字色
+                  <!-- 選択したマスの文字色を変更します。 -->
+                  <input id="songColor" type="color" value="#d91d37">
+                </label>
+              </div>
+              <div>
+                <label>
+                  フォント
+                  <!-- 選択したマスのフォントを変更します。 -->
+                  <select id="songFont">
+                  </select>
+                </label>
+              </div>
+            </div>
+            <label>
+              文字サイズ（長い曲名は自動縮小）
+              <!-- 文字サイズを調整します。長い曲名は描画時に自動縮小します。 -->
+              <input id="songSize" type="range" min="8" max="32" value="18">
+            </label>
+            <div class="actions">
+              <!-- 現在の文字スタイルを全25マスに適用します。 -->
+              <button id="applyAll">
+                この文字スタイルを全25マスへ
+              </button>
+            </div>
+            <details>
+              <summary>
+                25曲をまとめて入力
+              </summary>
+              <p class="help">
+                1行に1曲ずつ入力すると、左上から順に反映します。
+              </p>
+              <!-- 1行に1曲ずつ、曲名をまとめて入力する欄です。 -->
+              <textarea id="bulk" rows="6" placeholder="1曲目&#10;2曲目&#10;3曲目…">
+              </textarea>
+              <button id="bulkApply">
+                まとめて反映
+              </button>
+            </details>
+            <details>
+              <summary>
+                追加フォント
+              </summary>
+              <p class="help">
+                使用権のあるフォントファイルを追加できます。編集データにはフォントファイルは含まれません。再編集時には再度追加してください。
+              </p>
+              <!-- フォントファイルを追加します。 -->
+              <input id="fontUpload" type="file" accept=".ttf,.otf,.woff,.woff2">
+            </details>
+          </section>
+        </div>
+      </div>
+    </main>
+
+<!-- 編集画面の下に表示するイベント案内 -->
+<section class="event-info" aria-labelledby="event-title">
+  <h2 id="event-title">イベント情報</h2>
+
+  <p class="event-description">
+    画像をクリックすると大きく表示できます。
+  </p>
+
+  <!-- 元画像を別タブで開く -->
+  <a
+    class="poster-link"
+    href="メインポスター.jpg"
+    target="_blank"
+    rel="noopener"
+    aria-label="第8回 色カラのポスターを別タブで拡大表示"
+  >
+    <img
+      class="event-poster"
+      src="メインポスター.jpg"
+      alt="第8回 色カラのイベントポスター"
+      width="1080"
+      height="1350"
+      loading="lazy"
+    >
+  </a>
+</section>
+
+    <!-- ページ末尾 -->
+    <footer>
+      色カラ BINGO STUDIO 
+    </footer>
+    <!-- 画像配置・文字描画・保存などの処理を読み込みます。 -->
+    <script src="app.js">
+    </script>
+  </body>
+</html>
